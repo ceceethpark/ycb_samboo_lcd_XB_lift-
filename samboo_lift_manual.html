@@ -1,0 +1,1221 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>삼부리프트 LCD 컨트롤러 사용설명서</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/dseg@0.46.0/css/dseg.css">
+<style>
+  :root {
+    --primary: #1a3a5c;
+
+    --accent:  #2e7dd1;
+    --warn:    #c0392b;
+    --ok:      #27ae60;
+    --bg:      #f4f6f9;
+    --card:    #ffffff;
+    --border:  #d0d7e2;
+    --code-bg: #1e2a38;
+    --code-fg: #a8d8ea;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Malgun Gothic', '맑은 고딕', sans-serif;
+    background: var(--bg);
+    color: #222;
+    line-height: 1.7;
+  }
+  /* ── 상단 헤더 ── */
+  header {
+    background: linear-gradient(135deg, var(--primary) 0%, #2252a0 100%);
+    color: #fff;
+    padding: 40px 60px 30px;
+  }
+  header h1 { font-size: 2rem; margin-bottom: 6px; }
+  header .sub { font-size: 0.95rem; opacity: 0.75; }
+  header .badge {
+    display: inline-block;
+    background: rgba(255,255,255,0.18);
+    border-radius: 4px;
+    padding: 2px 10px;
+    font-size: 0.8rem;
+    margin-top: 10px;
+  }
+  /* ── 목차 사이드바 ── */
+  .layout { display: flex; align-items: flex-start; }
+  nav.toc {
+    width: 240px;
+    min-width: 200px;
+    position: sticky;
+    top: 20px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 20px 16px;
+    margin: 24px 0 24px 24px;
+    font-size: 0.88rem;
+  }
+  nav.toc h2 { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; color: #888; margin-bottom: 12px; }
+  nav.toc ol { padding-left: 16px; }
+  nav.toc li { margin: 5px 0; }
+  nav.toc a { color: var(--accent); text-decoration: none; }
+  nav.toc a:hover { text-decoration: underline; }
+  /* ── 본문 ── */
+  main {
+    flex: 1;
+    padding: 24px 40px 60px 32px;
+    max-width: 900px;
+  }
+  section { margin-bottom: 48px; }
+  h2.sec {
+    font-size: 1.35rem;
+    color: var(--primary);
+    border-bottom: 3px solid var(--accent);
+    padding-bottom: 8px;
+    margin-bottom: 20px;
+  }
+  h3 { font-size: 1.05rem; color: #333; margin: 22px 0 10px; }
+  p { margin-bottom: 10px; }
+  /* ── 카드 ── */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 20px 24px;
+    margin-bottom: 16px;
+  }
+  /* ── 테이블 ── */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+    margin-bottom: 16px;
+  }
+  thead tr { background: var(--primary); color: #fff; }
+  th { padding: 10px 12px; text-align: left; }
+  td { padding: 9px 12px; border-bottom: 1px solid var(--border); }
+  tr:nth-child(even) td { background: #f9fbfd; }
+  /* ── 경고/노트 박스 ── */
+  .box {
+    border-left: 5px solid;
+    padding: 14px 18px;
+    border-radius: 0 6px 6px 0;
+    margin: 14px 0;
+    font-size: 0.93rem;
+  }
+  .box.warn  { border-color: var(--warn); background: #fdf0ef; }
+  .box.info  { border-color: var(--accent); background: #eef5fd; }
+  .box.ok    { border-color: var(--ok); background: #eafaf2; }
+  .box strong { display: block; margin-bottom: 4px; }
+  /* ── 코드/키 ── */
+  code {
+    background: #e9edf3;
+    padding: 1px 5px;
+    border-radius: 3px;
+    font-family: 'Consolas', monospace;
+    font-size: 0.88em;
+  }
+  .kbd {
+    display: inline-block;
+    background: #2c3e50;
+    color: #fff;
+    border-radius: 4px;
+    padding: 2px 8px;
+    font-size: 0.83rem;
+    font-weight: bold;
+    margin: 1px;
+  }
+  /* ── 상태 머신 다이어그램 ── */
+  .state-flow {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0;
+    margin: 16px 0;
+  }
+  .state-box {
+    background: var(--primary);
+    color: #fff;
+    border-radius: 6px;
+    padding: 8px 14px;
+    font-size: 0.85rem;
+    text-align: center;
+    min-width: 90px;
+  }
+  .state-arrow {
+    padding: 0 6px;
+    color: var(--accent);
+    font-size: 1.1rem;
+    white-space: nowrap;
+    font-size: 0.78rem;
+    text-align: center;
+  }
+  .state-arrow span { display: block; color: #666; font-size: 0.72rem; }
+  /* ── 화면 레이아웃 모의 ── */
+  .screen-mock {
+    background: #111;
+    border: 4px solid #444;
+    border-radius: 8px;
+    width: 480px;
+    height: 320px;
+    position: relative;
+    font-size: 0.72rem;
+    color: #fff;
+    overflow: hidden;
+    margin: 16px 0;
+  }
+  .sm-header {
+    background: #1a3060;
+    height: 58px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 14px;
+    border-bottom: 1px solid #3a6090;
+  }
+  .sm-logo { font-size: 1.1rem; font-weight: bold; color: #90c8ff; }
+  .sm-rev  { font-size: 0.6rem; color: #aaa; align-self: flex-end; padding-bottom: 4px; }
+  .sm-body { padding: 8px 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .sm-row  { background: #1e2e1e; border-radius: 4px; padding: 4px 8px; font-size: 0.65rem; }
+  .sm-row .lbl { color: #8fa; }
+  .sm-row .val { color: #fff; float: right; }
+  .sm-speed { background: #0a1a0a; border-radius: 4px; height: 50px; display:flex; align-items: center; justify-content: center; font-size: 1.6rem; color: #0f0; margin: 6px 12px; }
+  .sm-alarm { background: #600; height: 40px; margin: 2px 12px; border-radius: 4px; display:flex; align-items:center; justify-content:center; color:#f88; font-size: 0.7rem; }
+  /* ── 알람 배지 ── */
+  .alarm-badge {
+    display: inline-block;
+    border-radius: 4px;
+    padding: 3px 10px;
+    font-size: 0.82rem;
+    font-weight: bold;
+    margin: 3px;
+  }
+  .ab-1 { background: #c0392b; color: #fff; }
+  .ab-2 { background: #e67e22; color: #fff; }
+  .ab-3 { background: #d35400; color: #fff; }
+  .ab-4 { background: #2980b9; color: #fff; }
+  /* ── 항목 번호 ── */
+  .step {
+    display: inline-block;
+    background: var(--accent);
+    color: #fff;
+    border-radius: 50%;
+    width: 24px;
+    height: 24px;
+    line-height: 24px;
+    text-align: center;
+    font-size: 0.8rem;
+    margin-right: 8px;
+    flex-shrink: 0;
+  }
+  .step-row { display:flex; align-items: flex-start; margin: 8px 0; }
+  .step-row p { margin: 0; }
+  /* ── 사양 그리드 ── */
+  .spec-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .spec-item {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 14px 16px;
+  }
+  .spec-item .spec-key { font-size: 0.78rem; color: #888; margin-bottom: 2px; }
+  .spec-item .spec-val { font-size: 1rem; font-weight: bold; color: var(--primary); }
+  @media (max-width: 820px) {
+    .layout { flex-direction: column; }
+    nav.toc { position: static; width: 100%; margin: 16px; }
+    main { padding: 16px; }
+    .screen-mock { transform: scale(0.7); transform-origin: left top; }
+    .spec-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🏗 삼부리프트 LCD 컨트롤러 사용설명서</h1>
+  <p class="sub">YCB Samboo XB Lift — 드라이브 제어 패널</p>
+  <span class="badge">STM32F103RC · ILI9488 480×320 · CAN Bus (SN65HVD232)</span>
+</header>
+
+<div class="layout">
+
+<!-- ── 목차 ── -->
+<nav class="toc">
+  <h2>목차</h2>
+  <ol>
+    <li><a href="#s1">제품 개요</a></li>
+    <li><a href="#s2">하드웨어 사양</a></li>
+    <li><a href="#s3">화면 구성</a></li>
+    <li><a href="#s4">조작 스위치</a></li>
+    <li><a href="#s5">주행 모드</a></li>
+    <li><a href="#s6">찔끔 동작</a></li>
+    <li><a href="#s7">리프트 조작</a></li>
+    <li><a href="#s8">알람 시스템</a></li>
+    <li><a href="#s9">드라이브 설정</a></li>
+    <li><a href="#s10">누적 주행시간</a></li>
+    <li><a href="#s11">기본 설정값</a></li>
+    <li><a href="#s12">FLASH 메모리</a></li>
+    <li><a href="#s13">이상 증상 대처</a></li>
+    <li><a href="#s14">전원 기동 안전 인터록</a></li>
+    <li><a href="#s15">릴레이 동작 점검표</a></li>
+  </ol>
+</nav>
+
+<!-- ── 본문 ── -->
+<main>
+
+<!-- 1. 제품 개요 -->
+<section id="s1">
+  <h2 class="sec">1. 제품 개요</h2>
+  <p>본 제품은 리프트 전동차에 장착되는 <strong>드라이브 제어 LCD 패널</strong>입니다.<br>
+  STM32F103RC 마이크로컨트롤러를 기반으로, CAN Bus를 통해 모터 컨트롤러(VCU)와 통신하며
+  주행 속도·배터리 상태·경보·누적 주행시간 등을 480×320 컬러 LCD에 실시간 표시합니다.</p>
+
+  <div class="spec-grid" style="margin-top:16px;">
+    <div class="spec-item">
+      <div class="spec-key">제어 MCU</div>
+      <div class="spec-val">STM32F103RC</div>
+    </div>
+    <div class="spec-item">
+      <div class="spec-key">디스플레이</div>
+      <div class="spec-val">ILI9488 480×320 TFT</div>
+    </div>
+    <div class="spec-item">
+      <div class="spec-key">통신</div>
+      <div class="spec-val">CAN Bus (SN65HVD232, 3.3V)</div>
+    </div>
+    <div class="spec-item">
+      <div class="spec-key">배터리</div>
+      <div class="spec-val">24V 납산 배터리</div>
+    </div>
+    <div class="spec-item">
+      <div class="spec-key">FLASH</div>
+      <div class="spec-val">256KB (설정·주행시간 비휘발 저장)</div>
+    </div>
+    <div class="spec-item">
+      <div class="spec-key">부저</div>
+      <div class="spec-val">PC15 (HIGH=ON) 경보 알림</div>
+    </div>
+  </div>
+</section>
+
+<!-- 2. 하드웨어 사양 -->
+<section id="s2">
+  <h2 class="sec">2. 하드웨어 사양</h2>
+
+  <h3>GPIO 핀 할당</h3>
+  <table>
+    <thead><tr><th>신호명</th><th>포트/핀</th><th>기능</th></tr></thead>
+    <tbody>
+      <tr><td><code>pIO_AN</code></td><td>—</td><td>방향 스위치 후진(1)</td></tr>
+      <tr><td><code>pIO_AP</code></td><td>—</td><td>방향 스위치 전진(2)</td></tr>
+      <tr><td><code>pIO_BN/BP</code></td><td>—</td><td>X-리프트 내림/올림</td></tr>
+      <tr><td><code>pIO_CN/CP</code></td><td>—</td><td>W-리프트 내림/올림</td></tr>
+      <tr><td><code>pIO_1P</code></td><td>—</td><td>크루즈(Run) 버튼</td></tr>
+      <tr><td><code>pIO_2P</code></td><td>—</td><td>비상정지 버튼</td></tr>
+      <tr><td><code>pRY3</code></td><td>PC13</td><td>릴레이 3</td></tr>
+      <tr><td><code>pRY4</code></td><td>PC14</td><td>릴레이 4</td></tr>
+      <tr><td><code>pRY5</code></td><td>PC15</td><td>부저 (HIGH=ON)</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- 3. 화면 구성 -->
+<section id="s3">
+  <h2 class="sec">3. 화면 구성</h2>
+
+  <p>메인 화면은 480×320px LCD에 다음과 같이 구성됩니다.</p>
+
+  <!-- 화면 모의 -->
+  <!-- 실제 LCD 화면 재현 (480×320) -->
+  <div style="background:#111; border:4px solid #555; border-radius:8px; width:480px; font-family:monospace; overflow:hidden; margin:16px 0; font-size:0; line-height:1;">
+
+    <!-- ① 헤더: 로고 중앙, Rev 우측 하단 -->
+    <div style="background:#1a2060; height:58px; display:flex; align-items:center; justify-content:center; position:relative; border-bottom:1px solid #3050a0;">
+      <div style="text-align:center;">
+        <div style="font-size:0.85rem; color:#90c8ff; font-weight:bold; letter-spacing:1px;">≡|≡ 삼부기계 주식회사</div>
+        <div style="font-size:0.55rem; color:#7ab; letter-spacing:2px;">Greenhouselogistics</div>
+      </div>
+      <div style="position:absolute; right:10px; bottom:5px; font-size:0.55rem; color:#888;">V1.0 &nbsp;2026/03/30</div>
+    </div>
+
+    <!-- ② 메인 영역: 주행(좌 절반) + 리프트/캐스터(우 절반) -->
+    <div style="display:flex; background:#0a0a0a; height:180px;">
+
+      <!-- 좌측 절반: ●정지(상단 중앙) + 속도 FND 대형 -->
+      <div style="width:240px; display:flex; flex-direction:column; justify-content:center; align-items:center; padding:8px 18px; gap:6px; border-right:1px solid #222;">
+        <!-- ● 정지 (좌절반 상단 중앙) -->
+        <div style="display:flex; align-items:center; gap:5px;">
+          <span style="color:#0f0; font-size:1rem;">●</span>
+          <span style="color:#0f0; font-size:1rem; font-weight:bold;">정지</span>
+        </div>
+        <!-- 속도 FND 대형 숫자 -->
+        <div style="display:flex; align-items:flex-end; gap:6px;">
+          <div style="font-family:'DSEG7 Classic','Courier New',monospace; font-size:4.5rem; color:#c8f000; font-weight:900; line-height:1;">0.0</div>
+          <div style="font-size:0.65rem; color:#888; padding-bottom:10px;">km/h</div>
+        </div>
+      </div>
+
+      <!-- 우측 절반: 리프트 + 캐스터 아이콘 나란히 (수직 중앙) -->
+      <div style="width:240px; display:flex; align-items:center; justify-content:space-around; padding:8px 20px;">
+        <!-- 리프트 -->
+        <div style="display:flex; flex-direction:column; align-items:center; gap:4px;">
+          <div style="width:0; height:0; border-left:22px solid transparent; border-right:22px solid transparent; border-bottom:24px solid #888;"></div>
+          <span style="font-size:0.68rem; color:#ccc;">리프트</span>
+          <div style="width:0; height:0; border-left:22px solid transparent; border-right:22px solid transparent; border-top:24px solid #888;"></div>
+        </div>
+        <!-- 캐스터 -->
+        <div style="display:flex; flex-direction:column; align-items:center; gap:4px;">
+          <div style="width:0; height:0; border-left:22px solid transparent; border-right:22px solid transparent; border-bottom:24px solid #888;"></div>
+          <span style="font-size:0.68rem; color:#ccc;">캐스터</span>
+          <div style="width:0; height:0; border-left:22px solid transparent; border-right:22px solid transparent; border-top:24px solid #888;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ③ 속도/찔끔 바 행: 전폭, 좌=속도, 우=찔끔 -->
+    <div style="display:flex; background:#0a0a0a; border-top:1px solid #222; padding:4px 0; height:30px; align-items:center;">
+      <!-- 좌: 속도 바 -->
+      <div style="width:240px; display:flex; align-items:center; gap:4px; padding:0 8px; font-size:0.6rem; border-right:1px solid #222;">
+        <span style="color:#ff0; min-width:22px;">속도</span>
+        <div style="flex:1; height:10px; background:#333; overflow:hidden;">
+          <div style="width:37%; height:100%; background:#ff0;"></div>
+        </div>
+        <span style="color:#ff0; min-width:24px; text-align:right;">37%</span>
+      </div>
+      <!-- 우: 찔끔 바 -->
+      <div style="width:240px; display:flex; align-items:center; gap:4px; padding:0 8px; font-size:0.6rem;">
+        <span style="color:#0f0; min-width:22px;">찔끔</span>
+        <div style="flex:1; height:10px; background:#333; overflow:hidden;">
+          <div style="width:65%; height:100%; background:#0f0;"></div>
+        </div>
+        <span style="color:#0f0; min-width:28px; text-align:right;">6.5초</span>
+      </div>
+    </div>
+
+    <!-- ④ 배터리 행: 배터리 정보(상단 한 줄) + 전폭 프로그레스바(하단) -->
+    <div style="background:#111; border-top:1px solid #222;">
+      <!-- 배터리 정보 텍스트 (상단 한 줄) -->
+      <div style="display:flex; align-items:center; padding:2px 8px; gap:8px; font-size:0.58rem;">
+        <span style="color:#ff0;">배터리</span>
+        <span style="color:#0f0; font-weight:bold;">80%</span>
+        <span style="color:#fff;">24.9V</span>
+        <span style="color:#aaa;">│</span>
+        <span style="color:#f80;">FET: 23°C</span>
+        <span style="color:#aaa;">│</span>
+        <span style="color:#fa0;">DAD: 300/2.0/3.0</span>
+      </div>
+      <!-- 배터리 프로그레스바 (전폭, 80%) -->
+      <div style="width:100%; height:8px; background:#222;">
+        <div style="width:80%; height:100%; background:#0f0;"></div>
+      </div>
+    </div>
+
+    <!-- ⑤ 누적 주행시간 (전폭 한 줄) -->
+    <div style="background:#0a0a0a; border-top:1px solid #222; padding:4px 8px; text-align:center; font-size:0.58rem; color:#0ff;">
+      총 누적운행시간 &nbsp;
+      <span style="color:#fff;">00</span>년
+      <span style="color:#fff;">00</span>개월
+      <span style="color:#fff;">00</span>일
+      <span style="color:#fff;">00</span>시간
+      <span style="color:#fff;">02</span>분
+      <span style="color:#fff;">57</span>초
+    </div>
+
+  </div>
+
+  <h3>영역별 설명</h3>
+  <table>
+    <thead><tr><th>영역</th><th>내용</th><th>위치(Y)</th></tr></thead>
+    <tbody>
+      <tr><td>헤더</td><td>회사 로고(중앙) + 펌웨어 Rev(우측하단, YYYY/MM/DD)</td><td>0~57px</td></tr>
+      <tr><td>배터리 정보 행</td><td>전압(V) · SOC(%) · DAD · FET 온도</td><td>약 68px</td></tr>
+      <tr><td>속도 표시</td><td>현재 속도 km/h (대형 폰트)</td><td>중앙 좌측</td></tr>
+      <tr><td>리프트/캐스터 아이콘</td><td>▲ 올림 / ▼ 내림 삼각형</td><td>우측 영역</td></tr>
+      <tr><td>찔끔 프로그레스바</td><td>설정 시간 대비 잔여 시간 색상 바</td><td>약 208px</td></tr>
+      <tr><td>알람 배너</td><td>경고 팝업 박스 (화면 중앙 오버레이)</td><td>90~230px</td></tr>
+      <tr><td>누적 주행시간</td><td>년/개월/일/시간/분/초</td><td>하단</td></tr>
+    </tbody>
+  </table>
+
+  <h3>DAD 표시 형식</h3>
+  <p>배터리 행 우측에 <strong>DAD: 브레이크/가속/감속</strong> 값이 표시됩니다.</p>
+  <div class="card"><code>DAD: 300/2.0/1.5</code> → 브레이크 300ms / 가속 2.0초 / 감속 1.5초</div>
+
+  <h3>찔끔 프로그레스바 색상</h3>
+  <table>
+    <thead><tr><th>잔여 시간 비율</th><th>색상</th></tr></thead>
+    <tbody>
+      <tr><td>0 ~ 33%</td><td style="color:green;">■ 녹색</td></tr>
+      <tr><td>34 ~ 66%</td><td style="color:goldenrod;">■ 노란색</td></tr>
+      <tr><td>67 ~ 100%</td><td style="color:red;">■ 빨간색</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- 4. 조작 스위치 -->
+<section id="s4">
+  <h2 class="sec">4. 조작 스위치</h2>
+  <table>
+    <thead><tr><th>스위치</th><th>신호</th><th>동작</th></tr></thead>
+    <tbody>
+      <tr><td>방향 레버 전진</td><td><code>pIO_AP</code></td><td>FNR=2 (전진)</td></tr>
+      <tr><td>방향 레버 후진</td><td><code>pIO_AN</code></td><td>FNR=1 (후진)</td></tr>
+      <tr><td>방향 레버 중립</td><td>—</td><td>FNR=0 → 크루즈·찔끔 강제 해제</td></tr>
+      <tr><td>X-리프트 올림</td><td><code>pIO_BP</code></td><td>리프트 상승</td></tr>
+      <tr><td>X-리프트 내림</td><td><code>pIO_BN</code></td><td>리프트 하강</td></tr>
+      <tr><td>W-리프트 올림</td><td><code>pIO_CP</code></td><td>캐스터 상승</td></tr>
+      <tr><td>W-리프트 내림</td><td><code>pIO_CN</code></td><td>캐스터 하강</td></tr>
+      <tr><td>크루즈 버튼 (1P)</td><td><code>pIO_1P</code></td><td>크루즈 ON/OFF 토글</td></tr>
+      <tr><td>비상정지 버튼 (2P)</td><td><code>pIO_2P</code></td><td>emergency=1 → 전체 정지·알람</td></tr>
+      <tr><td>찔끔 풋 스위치</td><td>풋 페달</td><td>찔끔 모드 제어 (상세: 6장)</td></tr>
+    </tbody>
+  </table>
+
+  <div class="box warn">
+    <strong>⚠ 주의</strong>
+    방향 레버가 중립(FNR=0) 상태에서는 크루즈와 찔끔이 자동으로 해제됩니다.
+    크루즈와 찔끔은 동시에 사용할 수 없으며, 어느 한쪽이 활성되면 다른 쪽은 해제됩니다.
+  </div>
+</section>
+
+<!-- 5. 주행 모드 -->
+<section id="s5">
+  <h2 class="sec">5. 주행 모드</h2>
+
+  <h3>일반 주행</h3>
+  <p>방향 레버(FNR)를 전진 또는 후진으로 조작하면 속도 지령이 모터 컨트롤러로 전송됩니다.<br>
+  가속·감속은 슬루레이트(Accel/Decel 설정값) 기반으로 부드럽게 처리됩니다.</p>
+
+  <h3>크루즈 모드</h3>
+  <div class="step-row"><span class="step">1</span><p>방향 레버를 전진 또는 후진 방향으로 유지합니다.</p></div>
+  <div class="step-row"><span class="step">2</span><p><span class="kbd">크루즈(1P)</span> 버튼을 한 번 누르면 크루즈 ON — 설정된 크루즈 속도로 주행합니다.</p></div>
+  <div class="step-row"><span class="step">3</span><p><span class="kbd">크루즈(1P)</span> 버튼을 다시 누르거나 방향 레버를 중립으로 하면 해제됩니다.</p></div>
+
+  <div class="box info">
+    <strong>ℹ 크루즈 속도</strong>
+    드라이브 설정 메뉴의 <strong>크루즈속도</strong> 항목(100~1000, 기본 700)으로 설정합니다.
+  </div>
+
+  <h3>속도 리미터 노브</h3>
+  <p>크루즈 및 찔끔 모드에서 실제 주행 속도는 ADC 채널 0번에 연결된 <strong>속도 리미터 노브</strong>로 결정됩니다.</p>
+  <table>
+    <thead><tr><th>노브 위치</th><th>ADC값 (0~1024)</th><th>주행 속도</th></tr></thead>
+    <tbody>
+      <tr><td>최소 (완전히 내림)</td><td>0</td><td style="color:green;"><strong>0 — 정지 (완전 속도 제한)</strong></td></tr>
+      <tr><td>중간</td><td>약 512</td><td>최대 속도의 약 50%</td></tr>
+      <tr><td>최대 (완전히 올림)</td><td>1024</td><td>최대 속도 (±1000)</td></tr>
+    </tbody>
+  </table>
+  <div class="box warn">
+    <strong>⚠ 주의</strong>
+    노브를 완전히 내린 상태(0)에서 크루즈 또는 찔끔을 작동하면 <strong>속도 0으로 리미터가 걸려 주행하지 않습니다.</strong><br>
+    크루즈/찔끔으로 주행하려면 반드시 노브를 원하는 속도만큼 올려 두십시오.
+  </div>
+</section>
+
+<!-- 6. 찔끔 동작 -->
+<section id="s6">
+  <h2 class="sec">6. 찔끔(Jjilkkeum) 동작</h2>
+  <p>찔끔은 풋 스위치 한 번으로 설정 시간 동안 자동 주행하는 기능입니다.</p>
+
+  <div class="box warn">
+    <strong>⚠ 전제 조건</strong>
+    방향 레버가 전진 또는 후진(FNR≠0)이어야 합니다. 비상정지·크루즈 활성 중에는 찔끔이 시작되지 않습니다.
+  </div>
+
+  <h3>상태 머신 (4단계)</h3>
+  <div class="state-flow">
+    <div class="state-box">0 IDLE<br><small style="opacity:.7;">정지</small></div>
+    <div class="state-arrow">→<span>발 누름</span></div>
+    <div class="state-box">1 RUNNING<br><small style="opacity:.7;">구동 중(누름)</small></div>
+    <div class="state-arrow">→<span>발 뗌</span></div>
+    <div class="state-box">2 LATCHED<br><small style="opacity:.7;">구동 래치</small></div>
+    <div class="state-arrow">→<span>발 누름</span></div>
+    <div class="state-box">3 STOP<br><small style="opacity:.7;">정지 예약</small></div>
+    <div class="state-arrow">→<span>발 뗌</span></div>
+    <div class="state-box">0 IDLE<br><small style="opacity:.7;">정지</small></div>
+  </div>
+
+  <table style="margin-top:16px;">
+    <thead><tr><th>단계</th><th>상태</th><th>설명</th></tr></thead>
+    <tbody>
+      <tr><td><code>0</code></td><td>IDLE</td><td>찔끔 비활성. 모터 출력 없음.</td></tr>
+      <tr><td><code>1</code></td><td>RUNNING_HELD</td><td>풋 스위치 누른 동안 찰끔 구동. 발을 떼면 LATCHED로 전환.</td></tr>
+      <tr><td><code>2</code></td><td>LATCHED</td><td>발 뗌 후에도 설정 시간까지 구동 유지. 다시 누르면 STOP_ARMED로 전환.</td></tr>
+      <tr><td><code>3</code></td><td>STOP_ARMED</td><td>누른 채 대기. 발 떼는 순간 정지 → IDLE.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="box ok">
+    <strong>✅ 타임아웃</strong>
+    <code>Leap_TimeOut</code>이 0이 되면(시간 초과) 자동으로 IDLE 복귀됩니다.
+    찔끔 시간은 드라이브 설정 메뉴에서 변경할 수 없으며, 시스템 내부 설정값을 따릅니다.
+  </div>
+
+  <h3>설정 메뉴 진입 방법 (찔끔 풋 스위치 이용)</h3>
+  <div class="step-row"><span class="step">1</span><p>비상정지 버튼(2P)을 누른 상태에서</p></div>
+  <div class="step-row"><span class="step">2</span><p>찔끔 풋 스위치를 <strong>5초 이상 계속 누릅니다.</strong></p></div>
+  <div class="step-row"><span class="step">3</span><p>드라이브 설정 메뉴 화면이 열립니다.</p></div>
+</section>
+
+<!-- 7. 리프트 조작 -->
+<section id="s7">
+  <h2 class="sec">7. 리프트 조작</h2>
+  <table>
+    <thead><tr><th>레버</th><th>동작</th><th>비고</th></tr></thead>
+    <tbody>
+      <tr><td>X-리프트 올림 (BP)</td><td>포크 상승</td><td rowspan="2">설정 모드 진입 시 리프트 동작 차단</td></tr>
+      <tr><td>X-리프트 내림 (BN)</td><td>포크 하강</td></tr>
+      <tr><td>W-리프트 올림 (CP)</td><td>캐스터 상승</td><td rowspan="2">설정 모드에서 커서 이동 용도로 전용</td></tr>
+      <tr><td>W-리프트 내림 (CN)</td><td>캐스터 하강</td></tr>
+    </tbody>
+  </table>
+
+  <div class="box warn">
+    <strong>⚠ 설정 모드 중 리프트</strong>
+    드라이브 설정 메뉴 진입 중에는 리프트 동작이 차단됩니다.<br>
+    X-리프트 레버는 <strong>설정값 증가/감소</strong>, W-리프트 레버는 <strong>커서 이동</strong>에 사용됩니다.
+  </div>
+</section>
+
+<!-- 8. 알람 시스템 -->
+<section id="s8">
+  <h2 class="sec">8. 알람 시스템</h2>
+  <p>알람 발생 시 화면 중앙에 팝업 박스가 표시되고, <strong>부저가 1초 1회(200ms ON / 800ms OFF)</strong> 울립니다.</p>
+
+  <div class="box info"><strong>ℹ 우선순위</strong> 기동인터록(5) &gt; 비상정지(4) &gt; 과전류(3) &gt; 과열(2) &gt; 저전압(1) — 상위 알람이 하위 알람을 덮어씁니다.</div>
+
+  <h3>알람 코드표</h3>
+  <table>
+    <thead><tr><th>코드</th><th>명칭</th><th>발생 조건</th><th>표시 색상</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><span class="alarm-badge ab-1">CODE: 01</span></td>
+        <td>배터리 부족</td>
+        <td>부팅 10초 후, SOC ≤ 30% 또는 전압 ≤ 23.62V (배터리 유효값일 때)</td>
+        <td style="color:red;">빨간 테두리 / 검정 배경</td>
+      </tr>
+      <tr>
+        <td><span class="alarm-badge ab-2">CODE: 02</span></td>
+        <td>모터 과열</td>
+        <td>FET 또는 모터 온도 임계값 초과</td>
+        <td style="color:goldenrod;">노란 테두리 / 검정 배경</td>
+      </tr>
+      <tr>
+        <td><span class="alarm-badge ab-3">CODE: 03</span></td>
+        <td>모터 과전류</td>
+        <td>모터 전류 임계값 초과</td>
+        <td style="color:orange;">주황 테두리 / 검정 배경</td>
+      </tr>
+      <tr>
+        <td><span class="alarm-badge ab-4">CODE: 04</span></td>
+        <td>비상정지</td>
+        <td>비상정지 버튼(2P) 활성 또는 CAN Emergency 수신</td>
+        <td style="color:#2980b9;">빨간 테두리 / 청록 배경</td>
+      </tr>
+      <tr>
+        <td><span class="alarm-badge" style="background:#7d3c98;color:#fff;">CODE: 05</span></td>
+        <td>기동 인터록</td>
+        <td>전원 투입 시 FNR ≠ 중립 또는 크루즈(1P) ON 상태 감지</td>
+        <td style="color:goldenrod;">노란 테두리 / 검정 배경 (깜박임)</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>비상정지 알람 화면 내용</h3>
+  <div class="card">
+    <div style="text-align:center; border:2px solid red; background:#008080; padding:16px; border-radius:6px; color:#fff; display:inline-block; min-width:260px;">
+      <div style="font-size:1.1rem; font-weight:bold; color:red;">!! 비상정지 !!</div>
+      <hr style="border-color:#aaa; margin:8px 0;">
+      <div>EMERGENCY STOP</div>
+      <div style="margin-top:6px;">비상스위치 확인하세요</div>
+      <div style="margin-top:10px; font-size:0.75rem; color:#ccc;">CODE: 04</div>
+    </div>
+  </div>
+
+  <h3>부저 동작 규칙</h3>
+  <table>
+    <thead><tr><th>상태</th><th>부저 패턴</th><th>주기</th></tr></thead>
+    <tbody>
+      <tr><td>알람 없음</td><td>OFF</td><td>—</td></tr>
+      <tr><td>CODE 01~04 알람 중</td><td>단속음</td><td>1초 주기 / 200ms ON · 800ms OFF</td></tr>
+      <tr><td>CODE 05 기동 인터록</td><td>빠른 단속음 (구별 가능)</td><td>0.3초 주기 / 100ms ON · 200ms OFF</td></tr>
+      <tr><td>드라이브 설정 모드 진입</td><td>즉시 OFF</td><td>설정 중 울리지 않음</td></tr>
+      <tr><td>설정 모드 해제 후 알람 지속</td><td>재개</td><td>해당 패턴으로 복귀</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- 9. 드라이브 설정 -->
+<section id="s9">
+  <h2 class="sec">9. 드라이브 설정 메뉴</h2>
+
+  <h3>진입 방법</h3>
+  <div class="step-row"><span class="step">1</span><p>비상정지 버튼(2P)을 누른 상태를 유지합니다.</p></div>
+  <div class="step-row"><span class="step">2</span><p>찔끔 풋 스위치를 <strong>5초 이상</strong> 계속 누릅니다.</p></div>
+  <div class="step-row"><span class="step">3</span><p>설정 메뉴 화면이 표시됩니다. 부저는 즉시 꺼집니다.</p></div>
+
+  <h3>설정 메뉴 조작</h3>
+  <table>
+    <thead><tr><th>조작</th><th>동작</th></tr></thead>
+    <tbody>
+      <tr><td><span class="kbd">W-리프트 올림</span></td><td>커서 위로 이동</td></tr>
+      <tr><td><span class="kbd">W-리프트 내림</span></td><td>커서 아래로 이동</td></tr>
+      <tr><td><span class="kbd">X-리프트 올림</span></td><td>선택 항목 값 증가</td></tr>
+      <tr><td><span class="kbd">X-리프트 내림</span></td><td>선택 항목 값 감소</td></tr>
+      <tr><td><span class="kbd">찔끔 풋 스위치</span></td><td>저장 후 설정 종료</td></tr>
+    </tbody>
+  </table>
+
+  <h3>공장 초기화</h3>
+  <p>설정 메뉴 진입 상태에서 찔끔 풋 스위치를 <strong>10초 이상</strong> 누르면 모든 설정이 기본값으로 초기화되고 메뉴가 종료됩니다.</p>
+
+  <div class="box warn">
+    <strong>⚠ 공장 초기화 주의</strong>
+    복구할 수 없습니다. 초기화 전 설정값을 반드시 기록해 두십시오.
+  </div>
+
+  <h3>설정 항목 상세</h3>
+  <table>
+    <thead><tr><th>#</th><th>항목명</th><th>범위</th><th>스텝</th><th>기본값</th><th>설명</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>브레이크(ms)</td><td>50~500</td><td>10ms</td><td>300ms</td><td>정지 후 전자 브레이크 작동 지연 시간</td></tr>
+      <tr><td>2</td><td>엑셀(sec)</td><td>0.1~5.0</td><td>0.1s</td><td>2.0s</td><td>0에서 최대 속도까지 가속에 걸리는 시간</td></tr>
+      <tr><td>3</td><td>디셀(sec)</td><td>0.1~5.0</td><td>0.1s</td><td>1.5s</td><td>최대 속도에서 0까지 감속에 걸리는 시간</td></tr>
+      <tr><td>4</td><td>Expo</td><td>0.1~4.0</td><td>0.1</td><td>1.0</td><td>스로틀 응답 지수 곡선 계수 (클수록 비선형)</td></tr>
+      <tr><td>5</td><td>FET임계(°C)</td><td>50~120</td><td>5°C</td><td>85°C</td><td>이 온도 초과 시 CODE:02 과열 알람 발생</td></tr>
+      <tr><td>6</td><td>모터임계(°C)</td><td>50~120</td><td>5°C</td><td>85°C</td><td>이 온도 초과 시 CODE:02 과열 알람 발생</td></tr>
+      <tr><td>7</td><td>과전류임계(A)</td><td>10~100</td><td>5A</td><td>60A</td><td>이 전류 초과 시 CODE:03 과전류 알람 발생</td></tr>
+      <tr><td>8</td><td>모터1역방향</td><td>0/1</td><td>1</td><td>0 (정방향)</td><td>0=정방향, 1=역방향</td></tr>
+      <tr><td>9</td><td>모터2역방향</td><td>0/1</td><td>1</td><td>1 (역방향)</td><td>차동 구동 우측 모터, 0=정방향, 1=역방향</td></tr>
+      <tr><td>10</td><td>크루즈속도</td><td>100~1000</td><td>50</td><td>700</td><td>크루즈 및 찔끔 모드 주행 속도</td></tr>
+      <tr><td>11</td><td>전진비율(%)</td><td>10~100</td><td>5%</td><td>100%</td><td>전진 방향 최대 속도 제한 비율</td></tr>
+      <tr><td>12</td><td>후진비율(%)</td><td>10~100</td><td>5%</td><td>80%</td><td>후진 방향 최대 속도 제한 비율</td></tr>
+      <tr><td>13</td><td>리미터오프셋(%)</td><td>0~100</td><td>5%</td><td>0%</td><td>속도 리미터 노브의 하한 오프셋. 노브 최솟값에서도 이 비율만큼 속도를 확보</td></tr>
+      <tr><td>14</td><td>충전경고전압(V)</td><td>22.0~25.0</td><td>0.1V</td><td>23.6V</td><td>배터리 전압이 이 값 이하로 내려가면 CODE:01 저전압 알람 발생</td></tr>
+      <tr><td>15</td><td>저전압경보(sec)</td><td>10~120</td><td>10s</td><td>10s</td><td>부팅 후 이 시간이 지나기 전까지 저전압 알람을 억제 (초기 안정화 시간)</td></tr>
+    </tbody>
+  </table>
+
+  <div class="box info">
+    <strong>ℹ 설정 저장 위치</strong>
+    설정값은 STM32F103RC 내부 FLASH <strong>Page 127 (0x0803F800)</strong>에 저장됩니다.
+    전원을 꺼도 설정이 유지됩니다.
+  </div>
+</section>
+
+<!-- 10. 누적 주행시간 -->
+<section id="s10">
+  <h2 class="sec">10. 누적 주행시간</h2>
+  <p>모터가 실제로 구동되는 시간을 1초 단위로 누적하여 FLASH에 자동 저장합니다.</p>
+
+  <h3>카운트 조건 (아래 조건 중 하나 이상 만족 시 1초 누적)</h3>
+  <ul style="margin-left:20px;">
+    <li>좌·우 모터 슬루 속도 절대값이 10 초과</li>
+    <li>방향 레버가 전진/후진 상태 AND (크루즈 또는 찔끔 활성)</li>
+  </ul>
+
+  <h3>저장 시점</h3>
+  <p>모터가 <strong>동작 중 → 정지</strong>로 전환되는 순간에 자동 저장됩니다.
+  빈번한 FLASH 쓰기를 방지하기 위해 동작 중에는 저장하지 않습니다.</p>
+
+  <h3>저장 위치</h3>
+  <table>
+    <thead><tr><th>항목</th><th>값</th></tr></thead>
+    <tbody>
+      <tr><td>FLASH 주소</td><td><code>0x0803F000</code> (Page 126)</td></tr>
+      <tr><td>구조체 크기</td><td>8 bytes (magic + Hi + Lo + checksum, 모두 uint16_t)</td></tr>
+      <tr><td>매직 값</td><td><code>0xB66B</code></td></tr>
+      <tr><td>최대 기록 가능 시간</td><td>약 136년 (32bit 범위)</td></tr>
+    </tbody>
+  </table>
+
+  <h3>화면 표시</h3>
+  <p>하단에 <span style="color:teal; font-weight:bold;">총 누적운행시간</span>으로 년/개월/일/시간/분/초 형식으로 표시됩니다.<br>
+  변경된 단위만 선택적으로 갱신하여 LCD 깜박임을 최소화합니다.</p>
+</section>
+
+<!-- 11. 기본 설정값 -->
+<section id="s11">
+  <h2 class="sec">11. 기본 설정값 (공장 초기화 값)</h2>
+  <div class="spec-grid">
+    <div class="spec-item"><div class="spec-key">최대 속도 스케일</div><div class="spec-val">±1000</div></div>
+    <div class="spec-item"><div class="spec-key">크루즈/찔끔 속도</div><div class="spec-val">700</div></div>
+    <div class="spec-item"><div class="spec-key">가속 시간</div><div class="spec-val">2.0초</div></div>
+    <div class="spec-item"><div class="spec-key">감속 시간</div><div class="spec-val">1.5초</div></div>
+    <div class="spec-item"><div class="spec-key">브레이크 지연</div><div class="spec-val">300ms</div></div>
+    <div class="spec-item"><div class="spec-key">배터리 전압</div><div class="spec-val">24V</div></div>
+    <div class="spec-item"><div class="spec-key">FET 임계 온도</div><div class="spec-val">85°C</div></div>
+    <div class="spec-item"><div class="spec-key">모터 임계 온도</div><div class="spec-val">85°C</div></div>
+    <div class="spec-item"><div class="spec-key">과전류 임계</div><div class="spec-val">60A</div></div>
+    <div class="spec-item"><div class="spec-key">모터1 방향</div><div class="spec-val">정방향 (0)</div></div>
+    <div class="spec-item"><div class="spec-key">모터2 방향</div><div class="spec-val">역방향 (1)</div></div>
+    <div class="spec-item"><div class="spec-key">전진 속도 비율</div><div class="spec-val">100%</div></div>
+    <div class="spec-item"><div class="spec-key">후진 속도 비율</div><div class="spec-val">80%</div></div>
+    <div class="spec-item"><div class="spec-key">Expo 계수</div><div class="spec-val">1.0 (선형)</div></div>
+    <div class="spec-item"><div class="spec-key">리미터 오프셋</div><div class="spec-val">0%</div></div>
+    <div class="spec-item"><div class="spec-key">충전경고전압</div><div class="spec-val">23.6V</div></div>
+    <div class="spec-item"><div class="spec-key">저전압경보 지연</div><div class="spec-val">10초</div></div>
+  </div>
+</section>
+
+<!-- 12. FLASH 메모리 -->
+<section id="s12">
+  <h2 class="sec">12. FLASH 메모리 레이아웃</h2>
+  <table>
+    <thead><tr><th>Page</th><th>주소</th><th>저장 내용</th><th>크기</th></tr></thead>
+    <tbody>
+      <tr><td>127</td><td><code>0x0803F800</code></td><td>드라이브 설정 (DRV_CONFIG)</td><td>~52 bytes</td></tr>
+      <tr><td>126</td><td><code>0x0803F000</code></td><td>누적 주행시간 (DRIVE_TIME_RECORD)</td><td>8 bytes</td></tr>
+      <tr><td>0~125</td><td><code>0x08000000</code>~</td><td>펌웨어 코드 (약 119KB)</td><td>~119KB</td></tr>
+    </tbody>
+  </table>
+
+  <div class="box info">
+    <strong>ℹ STM32F103RC FLASH 특성</strong>
+    페이지 크기: 2KB · 전체 256KB · 쓰기 수명: 약 10,000회/페이지<br>
+    설정 저장은 모터 정지 시에만 수행되므로 FLASH 수명에 미치는 영향이 최소화됩니다.
+  </div>
+</section>
+
+<!-- 13. 이상 증상 대처 -->
+<section id="s13">
+  <h2 class="sec">13. 이상 증상 및 대처 방법</h2>
+  <table>
+    <thead><tr><th>증상</th><th>원인</th><th>대처</th></tr></thead>
+    <tbody>
+      <tr>
+        <td>부팅 후 화면이 표시되지 않음</td>
+        <td>전원 공급 불량 / 펌웨어 손상</td>
+        <td>배터리 연결 확인 후 STM32CubeProgrammer로 펌웨어 재플래시 (0x08000000)</td>
+      </tr>
+      <tr>
+        <td>CODE:01 경보가 지속됨</td>
+        <td>배터리 방전 (SOC ≤ 30% 또는 ≤ 23.62V)</td>
+        <td>즉시 충전. 부팅 10초 이내에는 알람이 표시되지 않으므로 전압 확인 권장.</td>
+      </tr>
+      <tr>
+        <td>CODE:02 과열 경보</td>
+        <td>FET 또는 모터 온도 임계 초과</td>
+        <td>운행 중지 후 냉각 대기. 지속되면 임계 온도 설정값 확인.</td>
+      </tr>
+      <tr>
+        <td>CODE:04 비상정지가 해제되지 않음</td>
+        <td>비상 버튼(2P) 눌림 상태 지속</td>
+        <td>비상정지 버튼 상태 확인 및 복귀.</td>
+      </tr>
+      <tr>
+        <td>CODE:05 기동 불가 화면이 사라지지 않음</td>
+        <td>전원 투입 시 스위치가 중립이 아니었음 (전원 재투입 전 해제 불가)</td>
+        <td>전원을 OFF 후 → FNR을 중립, 크루즈 해제 → 전원 재투입.</td>
+      </tr>
+      <tr>
+        <td>설정 메뉴에 진입되지 않음</td>
+        <td>비상정지 버튼 미누름 또는 5초 미만 유지</td>
+        <td>비상정지(2P) 누른 채 찔끔 풋 스위치 5초 이상 유지.</td>
+      </tr>
+      <tr>
+        <td>찔끔 동작이 바로 멈춤</td>
+        <td>방향 레버 중립 또는 타임아웃 설정값 낮음</td>
+        <td>방향 레버가 전진/후진 상태인지 확인.</td>
+      </tr>
+      <tr>
+        <td>누적 주행시간이 0으로 초기화됨</td>
+        <td>FLASH 체크섬 불일치 또는 공장 초기화</td>
+        <td>정상 현상 (최초 부팅 시). 재사용 시 자동 누적됩니다.</td>
+      </tr>
+      <tr>
+        <td>설정 저장 후 값이 유지되지 않음</td>
+        <td>FLASH 쓰기 실패 또는 전원 순간 차단</td>
+        <td>저장 완료 메시지(800ms 표시) 확인 후 전원 차단.</td>
+      </tr>
+      <tr>
+        <td>크루즈/찔끔 모드에서 속도 리미터 노브를 0으로 해도 최고속도로 주행됨</td>
+        <td>구버전 펌웨어 버그 (노브 0 → 크루즈 기본값으로 대체하는 로직)</td>
+        <td>최신 펌웨어로 업데이트. 노브 0 = 속도 0으로 정상 동작.</td>
+      </tr>
+      <tr>
+        <td>크루즈/찔끔 작동 시 전혀 움직이지 않음</td>
+        <td>속도 리미터 노브가 0(최소) 위치</td>
+        <td>노브를 원하는 속도로 올린 후 재시도. 노브 0 = 속도 0으로 리미터 작동.</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- 14. 전원 기동 안전 인터록 -->
+<section id="s14">
+  <h2 class="sec">14. 전원 기동 안전 인터록</h2>
+  <p>전원 투입 순간 방향 레버 또는 크루즈 버튼이 활성 상태이면 <strong>기동 인터록(안전 잠금)</strong>이 발동합니다.<br>
+  잠금은 <strong>전원 재투입 전까지 해제할 수 없습니다.</strong></p>
+
+  <div class="box warn">
+    <strong>⚠ 안전 주의</strong>
+    전원을 켜기 전에 반드시 방향 레버를 중립으로, 크루즈 버튼을 OFF 상태로 확인하십시오.
+    불안전 상태에서 기동하면 주행이 완전 차단되며 전원을 다시 켜야만 해제됩니다.
+  </div>
+
+  <h3>점검 대상 스위치</h3>
+  <table>
+    <thead><tr><th>스위치</th><th>안전 상태</th><th>위험 상태</th></tr></thead>
+    <tbody>
+      <tr><td>방향 레버 (FNR)</td><td style="color:green;">중립 (0)</td><td style="color:red;">전진(2) 또는 후진(1)</td></tr>
+      <tr><td>크루즈 버튼 (1P)</td><td style="color:green;">OFF (개방)</td><td style="color:red;">눌림 (ON)</td></tr>
+    </tbody>
+  </table>
+
+  <h3>기동 인터록 발동 시 동작</h3>
+  <table>
+    <thead><tr><th>항목</th><th>내용</th></tr></thead>
+    <tbody>
+      <tr><td>화면 팝업</td><td><strong>!! 기동 불가 !!</strong> / 스위치 중립후 재기동 / FNR=중립 / RUN=OFF</td></tr>
+      <tr><td>부저</td><td>빠른 단속음 — 100ms ON / 200ms OFF (0.3초 주기, 일반 알람과 구별)</td></tr>
+      <tr><td>주행 출력</td><td>FNR · 크루즈 · 찔끔 모두 강제 0 (모터 출력 없음)</td></tr>
+      <tr><td>리프트</td><td>X·W 리프트 동작 차단</td></tr>
+      <tr><td>해제 방법</td><td>전원 OFF → 스위치를 안전 위치로 → 전원 재투입</td></tr>
+    </tbody>
+  </table>
+
+  <h3>기동 인터록 화면 메시지</h3>
+  <div class="card">
+    <div style="text-align:center; border:2px solid #f0c040; background:#111; padding:16px; border-radius:6px; color:#f0c040; display:inline-block; min-width:280px;">
+      <div style="font-size:1.1rem; font-weight:bold;">!! 기동 불가 !!</div>
+      <hr style="border-color:#555; margin:8px 0;">
+      <div style="color:#fff;">스위치 중립후 재기동</div>
+      <div style="margin-top:6px; color:#aaa;">FNR=중립 / RUN=OFF</div>
+      <div style="margin-top:10px; font-size:0.75rem; color:#555;">CODE: 05</div>
+    </div>
+  </div>
+
+  <h3>올바른 기동 순서</h3>
+  <div class="step-row"><span class="step">1</span><p>방향 레버(FNR)를 <strong>중립</strong> 위치로 확인합니다.</p></div>
+  <div class="step-row"><span class="step">2</span><p>크루즈 버튼(1P)이 <strong>눌리지 않은 상태</strong>인지 확인합니다.</p></div>
+  <div class="step-row"><span class="step">3</span><p>전원을 투입합니다. 정상 기동 시 메인 화면이 표시됩니다.</p></div>
+</section>
+
+<!-- 15. 릴레이 동작 점검표 -->
+<section id="s15">
+  <h2 class="sec">15. 릴레이 동작 점검표</h2>
+
+  <p>VCU 기판에 아래 순서로 릴레이 LED 5개가 배치되어 있습니다.
+  레버를 조작하며 실물 LED와 아래 점검 패널을 직접 대조하십시오.</p>
+
+  <!-- LED 배치 범례 -->
+  <div style="display:flex; align-items:flex-start; gap:24px; flex-wrap:wrap; margin:20px 0;">
+
+    <!-- 실물 배치 가이드 -->
+    <div style="background:#1a3a1a; border:3px solid #3a6a3a; border-radius:10px; padding:16px 20px; min-width:110px; text-align:center;">
+      <div style="color:#8fbc8f; font-size:0.7rem; letter-spacing:1px; margin-bottom:12px;">▲ 기판 위쪽</div>
+      <!-- M -->
+      <div style="display:flex; align-items:center; gap:10px; margin:6px 0;">
+        <div style="width:28px; height:28px; border-radius:50%; background:radial-gradient(circle at 35% 35%, #ff6060, #cc0000); border:2px solid #ff9090; box-shadow:0 0 10px #ff0000aa; flex-shrink:0;"></div>
+        <span style="color:#fff; font-weight:bold; font-size:0.9rem;">M</span>
+        <span style="color:#8fbc8f; font-size:0.72rem;">모터</span>
+      </div>
+      <!-- SV1 -->
+      <div style="display:flex; align-items:center; gap:10px; margin:6px 0;">
+        <div style="width:28px; height:28px; border-radius:50%; background:radial-gradient(circle at 35% 35%, #ff6060, #cc0000); border:2px solid #ff9090; box-shadow:0 0 10px #ff0000aa; flex-shrink:0;"></div>
+        <span style="color:#fff; font-weight:bold; font-size:0.9rem;">SV1</span>
+        <span style="color:#8fbc8f; font-size:0.72rem;">리프트밸브1</span>
+      </div>
+      <!-- SV2 -->
+      <div style="display:flex; align-items:center; gap:10px; margin:6px 0;">
+        <div style="width:28px; height:28px; border-radius:50%; background:radial-gradient(circle at 35% 35%, #ff6060, #cc0000); border:2px solid #ff9090; box-shadow:0 0 10px #ff0000aa; flex-shrink:0;"></div>
+        <span style="color:#fff; font-weight:bold; font-size:0.9rem;">SV2</span>
+        <span style="color:#8fbc8f; font-size:0.72rem;">리프트밸브2</span>
+      </div>
+      <!-- CV1 -->
+      <div style="display:flex; align-items:center; gap:10px; margin:6px 0;">
+        <div style="width:28px; height:28px; border-radius:50%; background:radial-gradient(circle at 35% 35%, #ff6060, #cc0000); border:2px solid #ff9090; box-shadow:0 0 10px #ff0000aa; flex-shrink:0;"></div>
+        <span style="color:#fff; font-weight:bold; font-size:0.9rem;">CV1</span>
+        <span style="color:#8fbc8f; font-size:0.72rem;">캐스터UP밸브</span>
+      </div>
+      <!-- CV2 -->
+      <div style="display:flex; align-items:center; gap:10px; margin:6px 0;">
+        <div style="width:28px; height:28px; border-radius:50%; background:radial-gradient(circle at 35% 35%, #ff6060, #cc0000); border:2px solid #ff9090; box-shadow:0 0 10px #ff0000aa; flex-shrink:0;"></div>
+        <span style="color:#fff; font-weight:bold; font-size:0.9rem;">CV2</span>
+        <span style="color:#8fbc8f; font-size:0.72rem;">캐스터DN밸브</span>
+      </div>
+      <div style="color:#8fbc8f; font-size:0.7rem; letter-spacing:1px; margin-top:12px;">▼ 기판 아래쪽</div>
+      <div style="margin-top:12px; border-top:1px solid #3a6a3a; padding-top:8px;">
+        <div style="display:flex; align-items:center; gap:6px; margin:3px 0; font-size:0.72rem; color:#ccc;">
+          <div style="width:14px; height:14px; border-radius:50%; background:radial-gradient(circle at 35% 35%, #ff6060, #cc0000); border:1px solid #ff9090; box-shadow:0 0 6px #ff0000aa;"></div> = 점등 (ON)
+        </div>
+        <div style="display:flex; align-items:center; gap:6px; margin:3px 0; font-size:0.72rem; color:#ccc;">
+          <div style="width:14px; height:14px; border-radius:50%; background:#2a2a2a; border:1px solid #555;"></div> = 소등 (OFF)
+        </div>
+      </div>
+    </div>
+
+    <!-- 설명 -->
+    <div style="flex:1; min-width:240px;">
+      <div class="box info" style="margin-top:0;">
+        <strong>ℹ 점검 방법</strong>
+        레버를 조작하면서 아래 <strong>각 동작 패널</strong>의 LED 그림과 기판 실물을 대조하십시오.<br>
+        실물과 다른 LED가 켜지거나 꺼져 있으면 해당 릴레이 회로 또는 배선을 점검하십시오.
+      </div>
+      <table style="font-size:0.85rem; margin-top:8px;">
+        <thead><tr><th>기판 표기</th><th>신호명</th><th>역할</th></tr></thead>
+        <tbody>
+          <tr><td><strong>M</strong></td><td><code>RY4</code></td><td>유압 펌프 모터 전원</td></tr>
+          <tr><td><strong>SV1</strong></td><td><code>RY5</code></td><td>리프트 솔레노이드 밸브 1</td></tr>
+          <tr><td><strong>SV2</strong></td><td><code>RY6</code></td><td>리프트 솔레노이드 밸브 2</td></tr>
+          <tr><td><strong>CV1</strong></td><td><code>pWUP</code></td><td>캐스터 솔레노이드 밸브 UP</td></tr>
+          <tr><td><strong>CV2</strong></td><td><code>pWDN</code></td><td>캐스터 솔레노이드 밸브 DOWN</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ===== 동작별 LED 점검 패널 ===== -->
+  <h3>동작별 LED 점등 패턴 (기판 배치 기준)</h3>
+
+  <!-- 매크로: ON LED -->
+  <!-- ON  = radial-gradient red + glow  /  OFF = dark #2a2a2a -->
+
+  <div style="display:flex; gap:14px; flex-wrap:wrap; margin:16px 0;">
+
+    <!-- ① 정지 -->
+    <div style="background:#1a1a2e; border:2px solid #444; border-radius:10px; padding:14px 16px; min-width:100px; text-align:center;">
+      <div style="color:#aaa; font-size:0.78rem; font-weight:bold; margin-bottom:12px; letter-spacing:0.5px;">정지<br><span style="font-weight:normal; font-size:0.7rem;">(레버 중립)</span></div>
+      <div style="display:flex; flex-direction:column; align-items:center; gap:10px;">
+        <div style="display:flex; align-items:center; gap:8px;">
+          <div style="width:26px; height:26px; border-radius:50%; background:#2a2a2a; border:2px solid #555; flex-shrink:0;"></div>
+          <span style="color:#888; font-size:0.82rem; width:30px; text-align:left;">M</span>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <div style="width:26px; height:26px; border-radius:50%; background:#2a2a2a; border:2px solid #555; flex-shrink:0;"></div>
+          <span style="color:#888; font-size:0.82rem; width:30px; text-align:left;">SV1</span>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <div style="width:26px; height:26px; border-radius:50%; background:#2a2a2a; border:2px solid #555; flex-shrink:0;"></div>
+          <span style="color:#888; font-size:0.82rem; width:30px; text-align:left;">SV2</span>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <div style="width:26px; height:26px; border-radius:50%; background:#2a2a2a; border:2px solid #555; flex-shrink:0;"></div>
+          <span style="color:#888; font-size:0.82rem; width:30px; text-align:left;">CV1</span>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <div style="width:26px; height:26px; border-radius:50%; background:#2a2a2a; border:2px solid #555; flex-shrink:0;"></div>
+          <span style="color:#888; font-size:0.82rem; width:30px; text-align:left;">CV2</span>
+        </div>
+      </div>
+      <div style="margin-top:12px; font-size:0.68rem; color:#666;">전체 소등</div>
+    </div>
+
+    <!-- ② 리프트 UP -->
+    <div style="background:#1a2a1a; border:2px solid #2e7dd1; border-radius:10px; padding:14px 16px; min-width:100px; text-align:center;">
+      <div style="color:#90c8ff; font-size:0.78rem; font-weight:bold; margin-bottom:12px; letter-spacing:0.5px;">리프트 ▲<br><span style="font-weight:normal; font-size:0.7rem;">BP 레버 올림</span></div>
+      <div style="display:flex; flex-direction:column; align-items:center; gap:10px;">
+        <!-- M ON -->
+        <div style="display:flex; align-items:center; gap:8px;">
+          <div style="width:26px; height:26px; border-radius:50%; background:radial-gradient(circle at 35% 35%, #ff7070, #dd0000); border:2px solid #ff9090; box-shadow:0 0 10px #ff3333bb; flex-shrink:0;"></div>
+          <span style="color:#fff; font-size:0.82rem; font-weight:bold; width:30px; text-align:left;">M</span>
+        </div>
+        <!-- SV1 ON -->
+        <div style="display:flex; align-items:center; gap:8px;">
+          <div style="width:26px; height:26px; border-radius:50%; background:radial-gradient(circle at 35% 35%, #ff7070, #dd0000); border:2px solid #ff9090; box-shadow:0 0 10px #ff3333bb; flex-shrink:0;"></div>
+          <span style="color:#fff; font-size:0.82rem; font-weight:bold; width:30px; text-align:left;">SV1</span>
+        </div>
+        <!-- SV2 OFF -->
+        <div style="display:flex; align-items:center; gap:8px;">
+          <div style="width:26px; height:26px; border-radius:50%; background:#2a2a2a; border:2px solid #555; flex-shrink:0;"></div>
+          <span style="color:#888; font-size:0.82rem; width:30px; text-align:left;">SV2</span>
+        </div>
+        <!-- CV1 OFF -->
+        <div style="display:flex; align-items:center; gap:8px;">
+          <div style="width:26px; height:26px; border-radius:50%; background:#2a2a2a; border:2px solid #555; flex-shrink:0;"></div>
+          <span style="color:#888; font-size:0.82rem; width:30px; text-align:left;">CV1</span>
+        </div>
+        <!-- CV2 OFF -->
+        <div style="display:flex; align-items:center; gap:8px;">
+          <div style="width:26px; height:26px; border-radius:50%; background:#2a2a2a; border:2px solid #555; flex-shrink:0;"></div>
+          <span style="color:#888; font-size:0.82rem; width:30px; text-align:left;">CV2</span>
+        </div>
+      </div>
+      <div style="margin-top:12px; font-size:0.68rem; color:#90c8ff;">M · SV1 점등</div>
+    </div>
+
+    <!-- ③ 리프트 DOWN -->
+    <div style="background:#1a2a1a; border:2px solid #2e7dd1; border-radius:10px; padding:14px 16px; min-width:100px; text-align:center;">
+      <div style="color:#90c8ff; font-size:0.78rem; font-weight:bold; margin-bottom:12px; letter-spacing:0.5px;">리프트 ▼<br><span style="font-weight:normal; font-size:0.7rem;">BN 레버 내림</span></div>
+      <div style="display:flex; flex-direction:column; align-items:center; gap:10px;">
+        <!-- M OFF -->
+        <div style="display:flex; align-items:center; gap:8px;">
+          <div style="width:26px; height:26px; border-radius:50%; background:#2a2a2a; border:2px solid #555; flex-shrink:0;"></div>
+          <span style="color:#888; font-size:0.82rem; width:30px; text-align:left;">M</span>
+        </div>
+        <!-- SV1 ON -->
+        <div style="display:flex; align-items:center; gap:8px;">
+          <div style="width:26px; height:26px; border-radius:50%; background:radial-gradient(circle at 35% 35%, #ff7070, #dd0000); border:2px solid #ff9090; box-shadow:0 0 10px #ff3333bb; flex-shrink:0;"></div>
+          <span style="color:#fff; font-size:0.82rem; font-weight:bold; width:30px; text-align:left;">SV1</span>
+        </div>
+        <!-- SV2 ON -->
+        <div style="display:flex; align-items:center; gap:8px;">
+          <div style="width:26px; height:26px; border-radius:50%; background:radial-gradient(circle at 35% 35%, #ff7070, #dd0000); border:2px solid #ff9090; box-shadow:0 0 10px #ff3333bb; flex-shrink:0;"></div>
+          <span style="color:#fff; font-size:0.82rem; font-weight:bold; width:30px; text-align:left;">SV2</span>
+        </div>
+        <!-- CV1 OFF -->
+        <div style="display:flex; align-items:center; gap:8px;">
+          <div style="width:26px; height:26px; border-radius:50%; background:#2a2a2a; border:2px solid #555; flex-shrink:0;"></div>
+          <span style="color:#888; font-size:0.82rem; width:30px; text-align:left;">CV1</span>
+        </div>
+        <!-- CV2 OFF -->
+        <div style="display:flex; align-items:center; gap:8px;">
+          <div style="width:26px; height:26px; border-radius:50%; background:#2a2a2a; border:2px solid #555; flex-shrink:0;"></div>
+          <span style="color:#888; font-size:0.82rem; width:30px; text-align:left;">CV2</span>
+        </div>
+      </div>
+      <div style="margin-top:12px; font-size:0.68rem; color:#90c8ff;">SV1 · SV2 점등</div>
+    </div>
+
+    <!-- ④ 캐스터 UP -->
+    <div style="background:#2a1a1a; border:2px solid #e67e22; border-radius:10px; padding:14px 16px; min-width:100px; text-align:center;">
+      <div style="color:#f0a060; font-size:0.78rem; font-weight:bold; margin-bottom:12px; letter-spacing:0.5px;">캐스터 ▲<br><span style="font-weight:normal; font-size:0.7rem;">CP 레버 올림</span></div>
+      <div style="display:flex; flex-direction:column; align-items:center; gap:10px;">
+        <!-- M ON -->
+        <div style="display:flex; align-items:center; gap:8px;">
+          <div style="width:26px; height:26px; border-radius:50%; background:radial-gradient(circle at 35% 35%, #ff7070, #dd0000); border:2px solid #ff9090; box-shadow:0 0 10px #ff3333bb; flex-shrink:0;"></div>
+          <span style="color:#fff; font-size:0.82rem; font-weight:bold; width:30px; text-align:left;">M</span>
+        </div>
+        <!-- SV1 OFF -->
+        <div style="display:flex; align-items:center; gap:8px;">
+          <div style="width:26px; height:26px; border-radius:50%; background:#2a2a2a; border:2px solid #555; flex-shrink:0;"></div>
+          <span style="color:#888; font-size:0.82rem; width:30px; text-align:left;">SV1</span>
+        </div>
+        <!-- SV2 OFF -->
+        <div style="display:flex; align-items:center; gap:8px;">
+          <div style="width:26px; height:26px; border-radius:50%; background:#2a2a2a; border:2px solid #555; flex-shrink:0;"></div>
+          <span style="color:#888; font-size:0.82rem; width:30px; text-align:left;">SV2</span>
+        </div>
+        <!-- CV1 ON -->
+        <div style="display:flex; align-items:center; gap:8px;">
+          <div style="width:26px; height:26px; border-radius:50%; background:radial-gradient(circle at 35% 35%, #ff7070, #dd0000); border:2px solid #ff9090; box-shadow:0 0 10px #ff3333bb; flex-shrink:0;"></div>
+          <span style="color:#fff; font-size:0.82rem; font-weight:bold; width:30px; text-align:left;">CV1</span>
+        </div>
+        <!-- CV2 OFF -->
+        <div style="display:flex; align-items:center; gap:8px;">
+          <div style="width:26px; height:26px; border-radius:50%; background:#2a2a2a; border:2px solid #555; flex-shrink:0;"></div>
+          <span style="color:#888; font-size:0.82rem; width:30px; text-align:left;">CV2</span>
+        </div>
+      </div>
+      <div style="margin-top:12px; font-size:0.68rem; color:#f0a060;">M · CV1 점등</div>
+    </div>
+
+    <!-- ⑤ 캐스터 DOWN -->
+    <div style="background:#2a1a1a; border:2px solid #e67e22; border-radius:10px; padding:14px 16px; min-width:100px; text-align:center;">
+      <div style="color:#f0a060; font-size:0.78rem; font-weight:bold; margin-bottom:12px; letter-spacing:0.5px;">캐스터 ▼<br><span style="font-weight:normal; font-size:0.7rem;">CN 레버 내림</span></div>
+      <div style="display:flex; flex-direction:column; align-items:center; gap:10px;">
+        <!-- M ON -->
+        <div style="display:flex; align-items:center; gap:8px;">
+          <div style="width:26px; height:26px; border-radius:50%; background:radial-gradient(circle at 35% 35%, #ff7070, #dd0000); border:2px solid #ff9090; box-shadow:0 0 10px #ff3333bb; flex-shrink:0;"></div>
+          <span style="color:#fff; font-size:0.82rem; font-weight:bold; width:30px; text-align:left;">M</span>
+        </div>
+        <!-- SV1 OFF -->
+        <div style="display:flex; align-items:center; gap:8px;">
+          <div style="width:26px; height:26px; border-radius:50%; background:#2a2a2a; border:2px solid #555; flex-shrink:0;"></div>
+          <span style="color:#888; font-size:0.82rem; width:30px; text-align:left;">SV1</span>
+        </div>
+        <!-- SV2 OFF -->
+        <div style="display:flex; align-items:center; gap:8px;">
+          <div style="width:26px; height:26px; border-radius:50%; background:#2a2a2a; border:2px solid #555; flex-shrink:0;"></div>
+          <span style="color:#888; font-size:0.82rem; width:30px; text-align:left;">SV2</span>
+        </div>
+        <!-- CV1 OFF -->
+        <div style="display:flex; align-items:center; gap:8px;">
+          <div style="width:26px; height:26px; border-radius:50%; background:#2a2a2a; border:2px solid #555; flex-shrink:0;"></div>
+          <span style="color:#888; font-size:0.82rem; width:30px; text-align:left;">CV1</span>
+        </div>
+        <!-- CV2 ON -->
+        <div style="display:flex; align-items:center; gap:8px;">
+          <div style="width:26px; height:26px; border-radius:50%; background:radial-gradient(circle at 35% 35%, #ff7070, #dd0000); border:2px solid #ff9090; box-shadow:0 0 10px #ff3333bb; flex-shrink:0;"></div>
+          <span style="color:#fff; font-size:0.82rem; font-weight:bold; width:30px; text-align:left;">CV2</span>
+        </div>
+      </div>
+      <div style="margin-top:12px; font-size:0.68rem; color:#f0a060;">M · CV2 점등</div>
+    </div>
+
+  </div><!-- end flex panels -->
+
+  <!-- 빠른 참조 표 -->
+  <h3>빠른 참조표</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>동작</th>
+        <th style="text-align:center;">M</th>
+        <th style="text-align:center;">SV1</th>
+        <th style="text-align:center;">SV2</th>
+        <th style="text-align:center;">CV1</th>
+        <th style="text-align:center;">CV2</th>
+        <th>점등 LED 요약</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>정지 (중립)</td>
+        <td style="text-align:center; color:#888;">○</td>
+        <td style="text-align:center; color:#888;">○</td>
+        <td style="text-align:center; color:#888;">○</td>
+        <td style="text-align:center; color:#888;">○</td>
+        <td style="text-align:center; color:#888;">○</td>
+        <td style="color:#888;">모두 소등</td>
+      </tr>
+      <tr style="background:#eaf5ea;">
+        <td><strong>리프트 ▲ UP</strong></td>
+        <td style="text-align:center; color:#27ae60; font-weight:bold; font-size:1.1rem;">●</td>
+        <td style="text-align:center; color:#27ae60; font-weight:bold; font-size:1.1rem;">●</td>
+        <td style="text-align:center; color:#888;">○</td>
+        <td style="text-align:center; color:#888;">○</td>
+        <td style="text-align:center; color:#888;">○</td>
+        <td><strong>M · SV1</strong> 점등</td>
+      </tr>
+      <tr style="background:#eaf5ea;">
+        <td><strong>리프트 ▼ DOWN</strong></td>
+        <td style="text-align:center; color:#888;">○</td>
+        <td style="text-align:center; color:#27ae60; font-weight:bold; font-size:1.1rem;">●</td>
+        <td style="text-align:center; color:#27ae60; font-weight:bold; font-size:1.1rem;">●</td>
+        <td style="text-align:center; color:#888;">○</td>
+        <td style="text-align:center; color:#888;">○</td>
+        <td><strong>SV1 · SV2</strong> 점등</td>
+      </tr>
+      <tr style="background:#fff5ea;">
+        <td><strong>캐스터 ▲ UP</strong></td>
+        <td style="text-align:center; color:#e67e22; font-weight:bold; font-size:1.1rem;">●</td>
+        <td style="text-align:center; color:#888;">○</td>
+        <td style="text-align:center; color:#888;">○</td>
+        <td style="text-align:center; color:#e67e22; font-weight:bold; font-size:1.1rem;">●</td>
+        <td style="text-align:center; color:#888;">○</td>
+        <td><strong>M · CV1</strong> 점등</td>
+      </tr>
+      <tr style="background:#fff5ea;">
+        <td><strong>캐스터 ▼ DOWN</strong></td>
+        <td style="text-align:center; color:#e67e22; font-weight:bold; font-size:1.1rem;">●</td>
+        <td style="text-align:center; color:#888;">○</td>
+        <td style="text-align:center; color:#888;">○</td>
+        <td style="text-align:center; color:#888;">○</td>
+        <td style="text-align:center; color:#e67e22; font-weight:bold; font-size:1.1rem;">●</td>
+        <td><strong>M · CV2</strong> 점등</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="box warn" style="margin-top:20px;">
+    <strong>⚠ 이상 판정 기준</strong>
+    위 패턴과 다른 LED가 켜지거나, 켜져야 할 LED가 꺼져 있으면 릴레이 고장 또는 배선 불량입니다.<br>
+    리프트 동작 중 CV1·CV2가 점등되거나, 캐스터 동작 중 SV1·SV2가 점등되면 <strong>인터록 오류</strong>입니다.
+  </div>
+</section>
+</div>
+
+<footer style="background:var(--primary); color:#aac; text-align:center; padding:20px; font-size:0.82rem;">
+  YCB Samboo XB Lift — 삼부리프트 LCD Drive Controller &nbsp;|&nbsp; STM32F103RC &nbsp;|&nbsp; 문서 생성: 2026-03-30
+</footer>
+
+</body>
+</html>
